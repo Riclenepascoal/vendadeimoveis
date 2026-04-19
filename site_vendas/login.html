@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Library - Login</title>
+    
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --space-dark: #161F30;
+            --space-blue:  #161F30;
+            --space-light:  #03A64A;
+            --space-accent: #ffab00;
+            --space-purple:  #03A64A;
+            --space-glow: rgba(79, 195, 247, 0.3);
+            --text-primary: #e0e0e0;
+            --glass-bg: rgba(10, 14, 23, 0.7);
+            --error-color: #ff5252;
+            --success-color: #4caf50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Fundo espacial animado */
+        .space-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(ellipse at 20% 30%, var(--space-blue) 0%, var(--space-dark) 70%);
+            overflow: hidden;
+        }
+        
+        /* Sistema solar simplificado */
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #ffab00, #ff6d00);
+            border-radius: 50%;
+            box-shadow: 0 0 60px #ffab00, 0 0 120px #ff6d00;
+            z-index: -1;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .orbit-1 { width: 250px; height: 250px; }
+        .orbit-2 { width: 350px; height: 350px; }
+        .orbit-3 { width: 450px; height: 450px; }
+        
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .planet-1 {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(145deg, #9e9e9e, #616161);
+            animation: orbit-1 12s linear infinite;
+        }
+        
+        .planet-2 {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(145deg, #ffcc80, #e65100);
+            animation: orbit-2 20s linear infinite;
+        }
+        
+        .planet-3 {
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(145deg, #4fc3f7, #01579b);
+            animation: orbit-3 30s linear infinite;
+        }
+        
+        .planet-3::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(30deg);
+            border-radius: 50%;
+        }
+        
+        @keyframes orbit-1 {
+            0% { transform: rotate(0deg) translateX(125px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(125px) rotate(-360deg); }
+        }
+        
+        @keyframes orbit-2 {
+            0% { transform: rotate(0deg) translateX(175px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(175px) rotate(-360deg); }
+        }
+        
+        @keyframes orbit-3 {
+            0% { transform: rotate(0deg) translateX(225px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(225px) rotate(-360deg); }
+        }
+        
+        /* Estrelas cadentes */
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+        
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+            animation: shoot 3s linear infinite;
+        }
+        
+        @keyframes shoot {
+            0% { transform: translateX(-100px) translateY(0) rotate(45deg); opacity: 1; }
+            100% { transform: translateX(200px) translateY(200px) rotate(45deg); opacity: 0; }
+        }
+        
+        /* Container principal */
+        .container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Card de login */
+        .login-card {
+            max-width: 450px;
+            width: 100%;
+            background: rgba(10, 14, 23, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(79, 195, 247, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .login-card:hover {
+            border-color: var(--space-light);
+            box-shadow: 0 20px 60px rgba(79, 195, 247, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Header */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--space-light), var(--space-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.5);
+            animation: rotate 10s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--space-light));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--space-light);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* Formulários */
+        .form-section {
+            transition: all 0.5s ease;
+        }
+        
+        .form-section.hidden {
+            display: none;
+        }
+        
+        .form-section.fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--space-light);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--space-light);
+            transition: all 0.3s ease;
+        }
+        
+        input {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 3rem;
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            border-radius: 10px;
+            background: rgba(10, 14, 23, 0.9);
+            color: white;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--space-light);
+            box-shadow: 0 0 15px var(--space-glow);
+        }
+        
+        input:focus + .input-icon {
+            color: var(--space-accent);
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+        }
+        
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .error-message.visible {
+            display: block;
+        }
+        
+        /* Opções adicionais */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            cursor: pointer;
+        }
+        
+        .checkbox-wrapper span {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .forgot-link {
+            color: var(--space-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .forgot-link:hover {
+            color: var(--space-accent);
+            text-shadow: 0 0 8px var(--space-glow);
+        }
+        
+        /* Botão */
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--space-light), var(--space-purple));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 195, 247, 0.4);
+        }
+        
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* Link para alternar formulário */
+        .toggle-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .toggle-link span {
+            color: var(--space-light);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-link span:hover {
+            color: var(--space-accent);
+        }
+        
+        /* Loading e Sucesso */
+        .loading-container, .success-container {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(79, 195, 247, 0.1);
+            border-top-color: var(--space-light);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+            animation: successPop 0.5s ease forwards;
+        }
+        
+        @keyframes successPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .loading-text, .success-text {
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-top: 1rem;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        .success-text {
+            color: var(--success-color);
+        }
+        
+        /* Estatísticas flutuantes */
+        .floating-stats {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(10, 14, 23, 0.8);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(79, 195, 247, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            z-index: 20;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+        }
+        
+        .stat-item i {
+            color: var(--space-light);
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .login-card {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .floating-stats {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="space-bg">
+        <div class="stars" id="stars"></div>
+        <div class="sun"></div>
+        
+        <div class="orbit orbit-1"></div>
+        <div class="orbit orbit-2"></div>
+        <div class="orbit orbit-3"></div>
+        
+        <div class="planet planet-1"></div>
+        <div class="planet planet-2"></div>
+        <div class="planet planet-3"></div>
+        
+        <div class="shooting-star" style="top: 10%; left: -100px; animation-delay: 2s;"></div>
+        <div class="shooting-star" style="top: 30%; left: -100px; animation-delay: 5s;"></div>
+        <div class="shooting-star" style="top: 70%; left: -100px; animation-delay: 8s;"></div>
+    </div>
+    
+    <div class="floating-stats">
+        <div class="stat-item">
+            <i class="fas fa-users"></i>
+            <span>+10.000 leitores</span>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-book"></i>
+            <span>+5.000 livros</span>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-video"></i>
+            <span>+1.000 vídeos</span>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="login-card">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-film"></i>
+                </div>
+                <h1>Social Library</h1>
+                <div class="subtitle">Biblioteca inteligente e acessível</div>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginSection" class="form-section">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">
+                            <i class="fas fa-envelope"></i> E-mail
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                        </div>
+                        <div id="loginEmailError" class="error-message">E-mail inválido</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            <i class="fas fa-lock"></i> Senha
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="loginPassword" placeholder="•••••••" minlength="6" required>
+                        </div>
+                        <div id="loginPasswordError" class="error-message">Senha deve ter pelo menos 6 caracteres</div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Lembrar-me</span>
+                        </label>
+                        <a href="#" class="forgot-link">Esqueceu a senha?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <a class="fas fa-rocket" href="index3.html"> </a>entrar no universo
+                    </button>
+                </form>
+                
+                <div class="toggle-link">
+                    Ainda não é um explorador? 
+                    <span onclick="toggleForms()">Criar conta</span>
+                </div>
+            </div>
+            
+            <!-- Signup Form -->
+            <div id="signupSection" class="form-section hidden">
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">
+                            <i class="fas fa-user"></i> Nome completo
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="signupName" placeholder="Seu nome" required>
+                        </div>
+                        <div id="signupNameError" class="error-message">Nome é obrigatório</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signupEmail">
+                            <i class="fas fa-envelope"></i> E-mail
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="signupEmail" placeholder="seu@email.com" required>
+                        </div>
+                        <div id="signupEmailError" class="error-message">E-mail inválido</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signupPassword">
+                            <i class="fas fa-lock"></i> Senha
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="signupPassword" placeholder="•••••••" minlength="6" required>
+                        </div>
+                        <div id="signupPasswordError" class="error-message">Senha deve ter pelo menos 6 caracteres</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signupConfirmPassword">
+                            <i class="fas fa-lock"></i> Confirmar senha
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="signupConfirmPassword" placeholder="•••••••" minlength="6" required>
+                        </div>
+                        <div id="signupConfirmError" class="error-message">As senhas não coincidem</div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="terms" required>
+                            <span>Li e aceito os <a href="#" class="forgot-link">Termos</a></span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-user-astronaut"></i> Criar conta
+                    </button>
+                </form>
+                
+                <div class="toggle-link">
+                    Já é um explorador? 
+                    <span onclick="toggleForms()">Fazer login</span>
+                </div>
+            </div>
+            
+            <!-- Loading -->
+            <div id="loadingSection" class="loading-container hidden">
+                <div class="spinner"></div>
+                <p class="loading-text">Viajando pelo espaço...</p>
+            </div>
+            
+            <!-- Success -->
+            <div id="successSection" class="success-container hidden">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <p class="success-text">Autenticação bem-sucedida!</p>
+                <p class="loading-text">Redirecionando para sua biblioteca...</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Gerar estrelas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 1) + 's');
+                star.style.animationDelay = Math.random() * 5 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        createStars();
+        
+        // Alternar entre formulários
+        function toggleForms() {
+            const loginSection = document.getElementById('loginSection');
+            const signupSection = document.getElementById('signupSection');
+            
+            if (loginSection.classList.contains('hidden')) {
+                loginSection.classList.remove('hidden');
+                signupSection.classList.add('hidden');
+                loginSection.classList.add('fade-in');
+                setTimeout(() => loginSection.classList.remove('fade-in'), 500);
+            } else {
+                loginSection.classList.add('hidden');
+                signupSection.classList.remove('hidden');
+                signupSection.classList.add('fade-in');
+                setTimeout(() => signupSection.classList.remove('fade-in'), 500);
+            }
+        }
+        
+        // Validações
+        function showError(elementId, show) {
+            const errorElement = document.getElementById(elementId);
+            if (show) {
+                errorElement.classList.add('visible');
+            } else {
+                errorElement.classList.remove('visible');
+            }
+        }
+        
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // Login form
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            let isValid = true;
+            
+            if (!validateEmail(email)) {
+                showError('loginEmailError', true);
+                isValid = false;
+            } else {
+                showError('loginEmailError', false);
+            }
+            
+            if (password.length < 6) {
+                showError('loginPasswordError', true);
+                isValid = false;
+            } else {
+                showError('loginPasswordError', false);
+            }
+            
+            if (isValid) {
+                // Mostrar loading
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('loadingSection').classList.remove('hidden');
+                
+                // Simular autenticação
+                setTimeout(() => {
+                    document.getElementById('loadingSection').classList.add('hidden');
+                    document.getElementById('successSection').classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        // Substitua pelo seu caminho correto
+                        window.location.href = 'index3.html';
+                    }, 2000);
+                }, 2000);
+            }
+        });
+        
+        // Signup form
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            let isValid = true;
+            
+            if (!name) {
+                showError('signupNameError', true);
+                isValid = false;
+            } else {
+                showError('signupNameError', false);
+            }
+            
+            if (!validateEmail(email)) {
+                showError('signupEmailError', true);
+                isValid = false;
+            } else {
+                showError('signupEmailError', false);
+            }
+            
+            if (password.length < 6) {
+                showError('signupPasswordError', true);
+                isValid = false;
+            } else {
+                showError('signupPasswordError', false);
+            }
+            
+            if (password !== confirmPassword) {
+                showError('signupConfirmError', true);
+                isValid = false;
+            } else {
+                showError('signupConfirmError', false);
+            }
+            
+            if (!document.getElementById('terms').checked) {
+                alert('Você precisa aceitar os termos para continuar.');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                document.getElementById('signupSection').classList.add('hidden');
+                document.getElementById('loadingSection').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    document.getElementById('loadingSection').classList.add('hidden');
+                    document.getElementById('successSection').classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'https://riclenepascoal.github.io/social-library/index.html';
+                    }, 2000);
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
